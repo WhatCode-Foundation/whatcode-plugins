@@ -6,6 +6,9 @@
   "format": 1,
   "permissions": {
     "app.override": "Replace what the app does",
+    "assistant.extend": "Teach the assistant",
+    "audio.play": "Play sounds",
+    "audio.record": "Record audio",
     "clipboard.read": "Read the clipboard",
     "clipboard.write": "Copy text",
     "config.lsp": "Add language servers",
@@ -31,6 +34,7 @@
     "ui.commands": "Add commands",
     "ui.keys": "Add key row buttons",
     "ui.panels": "Add panels and screens",
+    "ui.screens": "Change every screen",
     "ui.status": "Add status items",
     "ui.theme": "Change colors",
     "ui.webview": "Show web pages"
