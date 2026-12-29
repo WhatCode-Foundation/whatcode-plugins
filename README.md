@@ -10,5 +10,5 @@ To list yours, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Plugin | Version | Author | Repository |
 | --- | --- | --- | --- |
-| Plugin Test | 0.2.0 | theforgottenmanofwild | [theforgottenmanofwild/plugin-test](https://github.com/theforgottenmanofwild/plugin-test) |
+| Plugin Test (unavailable) | 0.2.0 | theforgottenmanofwild | [theforgottenmanofwild/plugin-test](https://github.com/theforgottenmanofwild/plugin-test) |
 <!-- registry:end -->
