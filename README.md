@@ -27,5 +27,11 @@ Capital letters do not matter. A maintainer is anyone with write access to this 
 The bot checks that the files are valid. It does not run the plugin, so it cannot tell whether it works or is safe.
 
 <!-- registry:start -->
-**0** plugins are registered.
+**1** plugin is registered.
+
+## Last 5 added
+
+| Plugin | Version | Author | Repository |
+| --- | --- | --- | --- |
+| Plugin Test | 0.3.1 | theforgottenmanofwild | [theforgottenmanofwild/plugin-test](https://github.com/theforgottenmanofwild/plugin-test) |
 <!-- registry:end -->
