@@ -12,7 +12,7 @@ import { parseManifest } from '../lib/manifest.mjs'
 import { readmeProblem } from '../lib/readme.mjs'
 import { PERMISSIONS } from '../lib/permissions.mjs'
 import { prefixOf, tokenize } from '../lib/tokens.mjs'
-import { inspect, isAccept, repoOf } from '../lib/submit.mjs'
+import { inspect, isAccept, rejectReason, repoOf } from '../lib/submit.mjs'
 import { openList, rollOver, slugOf } from '../lib/urls.mjs'
 import { latestVersion, mergeVersions } from '../lib/versions.mjs'
 import { makeSample } from '../scripts/sample.mjs'
@@ -276,4 +276,10 @@ test('a submission is checked for ownership, its main file and the SDK', async (
   assert.equal((await inspect(root, source, body, 'someone')).errors.length, 1)
   files['.whatcode-owner'] = '@someone\n'
   assert.deepEqual((await inspect(root, source, body, 'someone')).errors, [])
+})
+
+test('a rejection carries its reason', () => {
+  assert.equal(rejectReason('Reject:  sends private data '), 'sends private data')
+  assert.equal(rejectReason('reject'), '')
+  assert.equal(rejectReason('I would not reject this'), null)
 })

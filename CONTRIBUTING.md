@@ -9,8 +9,10 @@ A bot checks the repository and replies with everything that would be listed:
 - You own the repository. Otherwise add a file called `.whatcode-owner` to its default branch with your GitHub username.
 - `package.json` lists `whatcode-plugin-sdk`. This one is only a warning.
 
-After fixing something, edit the issue or comment `recheck`. To change or remove a listing, open a blank issue.
+The issue is checked once, when you open it. After fixing something, comment `recheck`. To change or remove a listing, open a blank issue.
 
 ## For maintainers
 
 Comment `accept` or `approve` (any case) on the issue. The checks run again, and if the plugin changed since the last report you are asked to accept the new one.
+
+To turn a plugin down, comment `reject: ` followed by the reason. The reason is posted and the issue is closed.

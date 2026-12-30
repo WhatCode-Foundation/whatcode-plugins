@@ -1,9 +1,10 @@
 name: Plugin submissions
 
-# Checks "List a plugin" issues, and lists one when someone with write access comments "accept".
+# Checks a "List a plugin" issue once when it is opened, and again only on "recheck". Someone with write access lists
+# it with "accept" or turns it down with "reject: why".
 on:
   issues:
-    types: [opened, edited, reopened]
+    types: [opened]
   issue_comment:
     types: [created]
 
@@ -13,7 +14,7 @@ permissions:
 
 concurrency:
   # Comments that are not commands get a group of their own, so they cannot replace a waiting command.
-  group: submit-${{ github.event.issue.number }}-${{ github.event.comment && !contains(fromJSON('["accept","accepted","approve","approved","recheck","check again"]'), github.event.comment.body) && github.run_id || 'command' }}
+  group: submit-${{ github.event.issue.number }}-${{ github.event.comment && !(startsWith(github.event.comment.body, 'accept') || startsWith(github.event.comment.body, 'approve') || startsWith(github.event.comment.body, 'reject') || startsWith(github.event.comment.body, 'recheck') || startsWith(github.event.comment.body, 'check again')) && github.run_id || 'command' }}
   cancel-in-progress: false
 
 jobs:

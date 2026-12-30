@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { build } from '../lib/build.mjs'
 import { readConfig } from '../lib/config.mjs'
 import { github } from '../lib/github.mjs'
-import { HEADING, inspect, isAccept, isRecheck, MARK } from '../lib/submit.mjs'
+import { HEADING, inspect, isAccept, isRecheck, MARK, rejectReason } from '../lib/submit.mjs'
 import { openList, readLists, rollOver } from '../lib/urls.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -16,7 +16,7 @@ const repo = process.env.GITHUB_REPOSITORY
 const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'))
 const { issue, comment } = event
 const client = github({ token })
-const OURS = ['submission', 'checks-passed', 'checks-failed', 'no-sdk', 'strong-permissions', 'builds-from-source', 'listed']
+const OURS = ['submission', 'checks-passed', 'checks-failed', 'no-sdk', 'strong-permissions', 'builds-from-source', 'listed', 'rejected']
 
 async function api(method, path, body) {
   const response = await fetch(`https://api.github.com/repos/${repo}/${path}`, {
@@ -77,13 +77,25 @@ async function list(slug) {
   }
 }
 
+async function reject(reason) {
+  if (!reason) return say('Give a reason, like `reject: it sends private data to a server`.')
+  await label(['rejected'])
+  await say(`## Rejected\n\n${reason}`)
+  await api('PATCH', `issues/${issue.number}`, { state: 'closed', state_reason: 'not_planned' })
+}
+
 async function main() {
   if (issue.pull_request || issue.state !== 'open' || !issue.body?.includes(HEADING)) return
   if (comment) {
-    if (isAccept(comment.body)) {
+    const reason = rejectReason(comment.body)
+    const decides = isAccept(comment.body) || reason !== null
+    if (!decides && !isRecheck(comment.body)) return
+    // Its author may ask for another check; only someone with write access may also accept or reject.
+    if (decides || comment.user.login !== issue.user.login) {
       const { permission } = await api('GET', `collaborators/${encodeURIComponent(comment.user.login)}/permission`)
       if (!['admin', 'write'].includes(permission)) return
-    } else if (!isRecheck(comment.body)) return
+    }
+    if (reason !== null) return reject(reason)
   }
   const result = await inspect(root, client, issue.body, issue.user.login)
   const accept = comment && isAccept(comment.body)
