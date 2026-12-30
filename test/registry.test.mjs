@@ -9,7 +9,7 @@ import { check } from '../lib/check.mjs'
 import { listData } from '../lib/data.mjs'
 import { Gone, github, Unavailable } from '../lib/github.mjs'
 import { parseManifest } from '../lib/manifest.mjs'
-import { readmeProblem } from '../lib/readme.mjs'
+import { END, readmeProblem, START } from '../lib/readme.mjs'
 import { PERMISSIONS } from '../lib/permissions.mjs'
 import { prefixOf, tokenize } from '../lib/tokens.mjs'
 import { inspect, isAccept, rejectReason, repoOf } from '../lib/submit.mjs'
@@ -232,7 +232,9 @@ test('the README counts the plugins and shows the last five added, newest first'
   const text = () => readFileSync(join(root, 'README.md'), 'utf8')
   assert.ok(text().includes('**7** plugins are registered.'))
   assert.ok(text().includes('## Last 5 added'))
-  const rows = text().split('\n').filter((l) => l.includes('](https://github.com/'))
+  // Only the generated part: the text above it has links to GitHub of its own.
+  const generated = text().split(START)[1].split(END)[0]
+  const rows = generated.split('\n').filter((l) => l.includes('](https://github.com/'))
   assert.deepEqual(rows.map((r) => r.match(/\[o\/(p\d)\]/)[1]), ['p6', 'p5', 'p4', 'p3', 'p2'])
   assert.ok(rows[0].includes('P6 \\| \\[x\\]'), 'a name cannot break the table')
 
