@@ -1,0 +1,33 @@
+name: Plugin submissions
+
+# Checks "List a plugin" issues, and lists one when someone with write access comments "accept".
+on:
+  issues:
+    types: [opened, edited, reopened]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  # Comments that are not commands get a group of their own, so they cannot replace a waiting command.
+  group: submit-${{ github.event.issue.number }}-${{ github.event.comment && !contains(fromJSON('["accept","accepted","approve","approved","recheck","check again"]'), github.event.comment.body) && github.run_id || 'command' }}
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    if: ${{ !github.event.issue.pull_request && github.event.sender.type != 'Bot' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: node scripts/submit.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -12,7 +12,7 @@ import { parseManifest } from '../lib/manifest.mjs'
 import { readmeProblem } from '../lib/readme.mjs'
 import { PERMISSIONS } from '../lib/permissions.mjs'
 import { prefixOf, tokenize } from '../lib/tokens.mjs'
-import { judge } from '../lib/guard.mjs'
+import { inspect, isAccept, repoOf } from '../lib/submit.mjs'
 import { openList, rollOver, slugOf } from '../lib/urls.mjs'
 import { latestVersion, mergeVersions } from '../lib/versions.mjs'
 import { makeSample } from '../scripts/sample.mjs'
@@ -225,20 +225,6 @@ test('a full list starts the next one, which is then the only open one', () => {
   assert.equal(rollOver(root, { maxFileEntries: 2 }), null)
 })
 
-test('a pull request may only add addresses to the end of the newest list', () => {
-  const open = 'urls/0002.txt'
-  const before = '# list\nhttps://github.com/a/one\n'
-  const files = [{ filename: open, status: 'modified' }]
-  const run = (after, more = {}) => judge({ files, open, before, after, ...more })
-  assert.deepEqual(run(`${before}https://github.com/a/two\n`), [])
-  assert.ok(run('# list\nhttps://github.com/a/two\n').length)
-  assert.ok(run(`${before}anything else\n`).length)
-  assert.ok(run(before).length)
-  assert.ok(run(before, { files: [{ filename: 'urls/0001.txt', status: 'modified' }] }).length)
-  assert.ok(run(before, { files: [...files, { filename: 'lib/guard.mjs', status: 'modified' }] }).length)
-  assert.ok(run(before, { files: [{ filename: open, status: 'removed' }] }).length)
-})
-
 test('the README counts the plugins and shows the last five added, newest first', async () => {
   const many = Object.fromEntries(Array.from({ length: 7 }, (_, i) => [`o/p${i}`, manifest(`com.o.p${i}`, { name: `P${i} | [x]` })]))
   const root = registry(Object.keys(many))
@@ -265,4 +251,29 @@ test('the README counts the plugins and shows the last five added, newest first'
   list(root, ['o/p0'])
   rebuild(root)
   assert.ok(text().includes('**1** plugin is registered.'))
+})
+
+test('only a whole accepting word accepts', () => {
+  for (const yes of ['accept', 'Accept!', ' APPROVED \n']) assert.ok(isAccept(yes))
+  for (const no of ['do not accept', 'accept?', 'acceptable']) assert.ok(!isAccept(no))
+})
+
+test('a submission is checked for ownership, its main file and the SDK', async () => {
+  const root = registry([])
+  const body = '### Repository URL\n\nhttps://github.com/a/one\n'
+  assert.equal(repoOf(body), 'a/one')
+  const files = { 'main.js': 'export default 1' }
+  const source = {
+    ...client(repos),
+    async file(slug, ref, path) {
+      if (files[path] === undefined) throw new Gone('Not found.')
+      return files[path]
+    },
+  }
+  const own = await inspect(root, source, body, 'A')
+  assert.deepEqual(own.errors, [])
+  assert.ok(own.labels.includes('no-sdk'))
+  assert.equal((await inspect(root, source, body, 'someone')).errors.length, 1)
+  files['.whatcode-owner'] = '@someone\n'
+  assert.deepEqual((await inspect(root, source, body, 'someone')).errors, [])
 })

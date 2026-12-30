@@ -1,7 +1,16 @@
 # Listing a plugin
 
-Open a pull request that adds your repository's address, `https://github.com/owner/name`, on a new line at the end of the newest file in `urls/` (the highest number).
+[Open a "List a plugin" issue](../../issues/new?template=add-plugin.yml) with your repository's address. Pull requests are not accepted.
 
-Nothing else may be changed: the Guard check fails otherwise. To change or remove a listing, open an issue.
+A bot checks the repository and replies with everything that would be listed:
 
-A new file is started automatically when the newest one holds `maxFileEntries` addresses (see `config.json`).
+- `plugin.json` is valid, its id is not taken, and the repository is not already listed.
+- The main file is there and is valid JavaScript. It is not run.
+- You own the repository. Otherwise add a file called `.whatcode-owner` to its default branch with your GitHub username.
+- `package.json` lists `whatcode-plugin-sdk`. This one is only a warning.
+
+After fixing something, edit the issue or comment `recheck`. To change or remove a listing, open a blank issue.
+
+## For maintainers
+
+Comment `accept` or `approve` (any case) on the issue. The checks run again, and if the plugin changed since the last report you are asked to accept the new one.
