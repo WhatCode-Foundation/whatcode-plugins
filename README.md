@@ -35,5 +35,5 @@ when they do something new. These are hints: they cannot tell whether a plugin w
 
 | Plugin | Version | Author | Repository |
 | --- | --- | --- | --- |
-| Plugin Test | 0.3.1 | theforgottenmanofwild | [theforgottenmanofwild/plugin-test](https://github.com/theforgottenmanofwild/plugin-test) |
+| Plugin Test | 0.4.0 | theforgottenmanofwild | [theforgottenmanofwild/plugin-test](https://github.com/theforgottenmanofwild/plugin-test) |
 <!-- registry:end -->
