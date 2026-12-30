@@ -23,6 +23,16 @@ test('the scan notes hidden code, and only that', () => {
   assert.deepEqual(scan({ 'a.js': leak }).hidden, [])
 })
 
+test('ordinary mentions of the API are not called hidden', () => {
+  const text = '// for pt (or whatcode, on hover)\nif (!window.whatcode) stop(); if (/^(pt|whatcode)/.test(x)) go()'
+  assert.deepEqual(scan({ 'a.js': text }).hidden, [])
+})
+
+test('the fake can be joined into text and gives lists to callbacks', async () => {
+  const source = `const t = 'id ' + whatcode.plugin.id; whatcode.tools.onChange((tools) => tools.filter((x) => x))`
+  assert.deepEqual((await watch(source)).errors, [])
+})
+
 test('marked data is followed to where it is sent, also from a callback', async () => {
   assert.deepEqual((await watch(leak)).flows, ['WCMARK_CLIPBOARD reached net.fetch'])
   const later = `whatcode.commands.register('x', async () => { const s = await whatcode.secrets.get('k'); await whatcode.terminal.run('echo ' + s.value) })`
