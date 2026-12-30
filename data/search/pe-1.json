@@ -1,8 +1,0 @@
-{
-  "format": 1,
-  "prefix": "pe",
-  "tokens": {
-    "permission": ["com.theforgottenmanofwild.plugin-test"],
-    "permissions": ["com.theforgottenmanofwild.plugin-test"]
-  }
-}

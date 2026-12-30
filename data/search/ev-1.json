@@ -1,7 +1,0 @@
-{
-  "format": 1,
-  "prefix": "ev",
-  "tokens": {
-    "every": ["com.theforgottenmanofwild.plugin-test"]
-  }
-}

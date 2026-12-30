@@ -1,8 +1,0 @@
-{
-  "format": 1,
-  "prefix": "re",
-  "tokens": {
-    "reports": ["com.theforgottenmanofwild.plugin-test"],
-    "review": ["com.theforgottenmanofwild.plugin-test"]
-  }
-}
