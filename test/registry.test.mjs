@@ -12,7 +12,7 @@ import { parseManifest } from '../lib/manifest.mjs'
 import { END, readmeProblem, START } from '../lib/readme.mjs'
 import { PERMISSIONS } from '../lib/permissions.mjs'
 import { prefixOf, tokenize } from '../lib/tokens.mjs'
-import { inspect, isAccept, rejectReason, repoOf } from '../lib/submit.mjs'
+import { CHECKS, inspect, isAccept, rejectReason, repoOf } from '../lib/submit.mjs'
 import { openList, rollOver, slugOf } from '../lib/urls.mjs'
 import { latestVersion, mergeVersions } from '../lib/versions.mjs'
 import { makeSample } from '../scripts/sample.mjs'
@@ -278,6 +278,25 @@ test('a submission is checked for ownership, its main file and the SDK', async (
   assert.equal((await inspect(root, source, body, 'someone')).errors.length, 1)
   files['.whatcode-owner'] = '@someone\n'
   assert.deepEqual((await inspect(root, source, body, 'someone')).errors, [])
+})
+
+test('the report logs every check, whether it passes, fails or is not run', async () => {
+  const root = registry([])
+  const body = '### Repository URL\n\nhttps://github.com/a/one\n'
+  const source = { ...client(repos), file: async () => 'export default 1' }
+  const lines = (log) => log.split('\n').filter((l) => l.startsWith('- '))
+
+  const good = await inspect(root, source, body, 'a')
+  assert.equal(lines(good.checkLog).length, CHECKS.length)
+  assert.ok(good.report.includes(good.checkLog))
+  assert.ok(!good.checkLog.includes('❌') && !good.checkLog.includes('⏭️'))
+
+  const bad = await inspect(root, source, 'nothing', 'a')
+  assert.equal(lines(bad.checkLog).filter((l) => l.includes('❌')).length, 1)
+  assert.equal(lines(bad.checkLog).filter((l) => l.includes('⏭️')).length, CHECKS.length - 1)
+
+  const down = { ...source, file: async () => { throw new Unavailable('rate limit') } }
+  await assert.rejects(inspect(root, down, body, 'a'), (e) => lines(e.checkLog).length === CHECKS.length && e.checkLog.includes('could not finish'))
 })
 
 test('a rejection carries its reason', () => {

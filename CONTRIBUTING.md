@@ -1,8 +1,8 @@
 # Listing a plugin
 
-[Open a "List a plugin" issue](../../issues/new?template=add-plugin.yml) with your repository's address. Pull requests are not accepted.
+[Open a "List a plugin" issue](../../issues/new?template=add-plugin.yml) with your repository's address. Pull requests are not accepted and are closed automatically, except those of maintainers.
 
-A bot checks the repository and replies with everything that would be listed:
+A bot checks the repository and replies with a log of every check (passed, failed, warning or not run) and everything that would be listed. These are the checks:
 
 - `plugin.json` is valid, its id is not taken, and the repository is not already listed.
 - The main file is there and is valid JavaScript. It is not run.

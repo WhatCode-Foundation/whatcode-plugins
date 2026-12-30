@@ -84,6 +84,9 @@ async function reject(reason) {
   await api('PATCH', `issues/${issue.number}`, { state: 'closed', state_reason: 'not_planned' })
 }
 
+const runLink = `[Full log of this run](${process.env.GITHUB_SERVER_URL}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID})`
+let checkLog = ''
+
 async function main() {
   if (issue.pull_request || issue.state !== 'open' || !issue.body?.includes(HEADING)) return
   if (comment) {
@@ -98,23 +101,26 @@ async function main() {
     if (reason !== null) return reject(reason)
   }
   const result = await inspect(root, client, issue.body, issue.user.login)
+  checkLog = result.checkLog
+  console.log(checkLog)
   const accept = comment && isAccept(comment.body)
   if (accept && !result.errors.length && result.report.includes(`${MARK}${await shownHash()} -->`)) {
     await list(result.repo)
     await label([...result.labels, 'listed'])
-    await say(`Listed. Thank you! It shows up in the app and on the website shortly.`)
+    await say(`Listed. Thank you! It shows up in the app and on the website shortly.\n\n${checkLog}\n\n${runLink}`)
     await api('PATCH', `issues/${issue.number}`, { state: 'closed', state_reason: 'completed' })
     return
   }
   await label(result.labels)
   const changed = accept && !result.errors.length
-  await say((changed ? '**Not listed yet:** the plugin changed since the last report. Read this one, then comment `accept` again.\n\n' : '') + result.report)
+  await say((changed ? '**Not listed yet:** the plugin changed since the last report. Read this one, then comment `accept` again.\n\n' : '') + `${result.report}\n\n${runLink}`)
 }
 
 try {
   await main()
 } catch (e) {
   console.error(e)
-  await say('The check could not finish, so nothing was listed. Comment `recheck`, or `accept` again, in a few minutes.')
+  const failed = 'The check could not finish, so nothing was listed. Comment `recheck`, or `accept` again, in a few minutes.'
+  await say([failed, e.checkLog ?? checkLog, runLink].filter(Boolean).join('\n\n'))
   process.exit(1)
 }

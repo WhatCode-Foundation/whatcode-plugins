@@ -1,0 +1,24 @@
+name: Close pull requests
+
+# Plugins are listed from issues, so a pull request is closed unless someone with write access opens or reopens it.
+# pull_request_target has the rights to do that for forks. Nothing from the pull request is checked out or run.
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          SENDER: ${{ github.event.sender.login }}
+        run: |
+          permission=$(gh api "repos/$REPO/collaborators/$SENDER/permission" --jq .permission) || permission=none
+          case "$permission" in admin|write) exit 0 ;; esac
+          gh pr close "$NUMBER" --repo "$REPO" --comment 'Thank you! Pull requests are not accepted here. To list a plugin, [open a "List a plugin" issue](https://github.com/'"$REPO"'/issues/new?template=add-plugin.yml). To change or remove a listing, open a blank issue.'

@@ -1,14 +1,14 @@
 # WhatCode plugins
 
 The list of plugins that WhatCode can find and install. Each one is a public GitHub repository with a `plugin.json`.
-To list yours, [open a "List a plugin" issue](https://github.com/WhatCode-Foundation/whatcode-plugins/issues/new?template=add-plugin.yml). Pull requests are not accepted.
+To list yours, [open a "List a plugin" issue](https://github.com/WhatCode-Foundation/whatcode-plugins/issues/new?template=add-plugin.yml). Pull requests are not accepted and are closed automatically.
 
 ## Listing your plugin
 
 1. Your repository must be public, with a valid `plugin.json` and its main JavaScript file. Listing `whatcode-plugin-sdk` in `package.json` is recommended; without it you only get a `no-sdk` label.
 2. If the repository is not under your own account, add a file called `.whatcode-owner` to its default branch with your GitHub username in it.
 3. Open the issue and enter your repository's address.
-4. A bot checks it once and replies with everything that would be listed: id, name, version, releases, commands, permissions with their reasons, build command and more.
+4. A bot checks it once and replies with everything that would be listed: id, name, version, releases, commands, permissions with their reasons, build command and more. The reply also logs every check: passed, failed, warning or not run.
 5. If a check fails, fix it and comment `recheck`. Editing the issue does not start a check by itself.
 6. A maintainer accepts or rejects it. Once listed, new versions appear within about six hours, with no new issue.
 
