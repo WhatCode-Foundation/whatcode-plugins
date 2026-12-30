@@ -24,7 +24,9 @@ To change or remove a listing, open a blank issue.
 
 Capital letters do not matter. A maintainer is anyone with write access to this repository.
 
-The bot checks that the files are valid. It does not run the plugin, so it cannot tell whether it works or is safe.
+The bot checks that the files are valid. A second report lists what the code reaches for, and runs the main file against
+a fake `whatcode` in a container with no network. New versions of listed plugins are compared, and an issue is opened
+when they do something new. These are hints: they cannot tell whether a plugin works or is safe.
 
 <!-- registry:start -->
 **1** plugin is registered.

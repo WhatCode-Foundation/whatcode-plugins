@@ -1,0 +1,41 @@
+name: Analyze plugin code
+
+# Says what a plugin's code does: on a new submission or "recheck", and for new versions of listed plugins.
+# The plugin only ever runs inside a container with no network and no token (lib/analyze.mjs).
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: '11 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: analyze-${{ github.event.issue.number || 'updates' }}-${{ github.event.comment && !startsWith(github.event.comment.body, 'recheck') && github.run_id || 'command' }}
+  cancel-in-progress: false
+
+jobs:
+  analyze:
+    if: >-
+      ${{ !github.event.issue || (!github.event.issue.pull_request && github.event.sender.type != 'Bot'
+      && contains(github.event.issue.body, '### Repository URL')
+      && (!github.event.comment || (startsWith(github.event.comment.body, 'recheck')
+      && (github.event.comment.user.login == github.event.issue.user.login
+      || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))))) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: node scripts/analyze.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
