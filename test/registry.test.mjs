@@ -6,7 +6,10 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { build, rebuild } from '../lib/build.mjs'
 import { check } from '../lib/check.mjs'
-import { listData } from '../lib/data.mjs'
+import { readConfig } from '../lib/config.mjs'
+import { listData, readRecords, writeData } from '../lib/data.mjs'
+import { readFeedback } from '../lib/feedback.mjs'
+import { render } from '../lib/render.mjs'
 import { Gone, github, Unavailable } from '../lib/github.mjs'
 import { parseManifest } from '../lib/manifest.mjs'
 import { END, readmeProblem, START } from '../lib/readme.mjs'
@@ -305,20 +308,24 @@ test('a rejection carries its reason', () => {
   assert.equal(rejectReason('I would not reject this'), null)
 })
 
-test('feedback is added to the entries, ranks the top list and publishes the reviews', async () => {
+test('ratings and reviews are published next to the lists, not into them', async () => {
   const root = registry(['a/one', 'b/two'])
   await build(root, client(repos))
-  mkdirSync(join(root, 'feedback'))
+  const out = mkdtempSync(join(tmpdir(), 'publish-'))
+  mkdirSync(join(out, 'feedback'))
   const review = { name: 'Sam', stars: 5, text: 'Good', date: '2027-01-01' }
-  writeFileSync(join(root, 'feedback', 'com.b.two.json'), JSON.stringify({ up: 2, down: 1, reviews: [review] }))
-  rebuild(root)
-  assert.deepEqual(read(root, 'index.json').top, ['com.b.two', 'com.a.one'])
-  const two = read(root, 'entries/0001.json').plugins[1]
+  const file = join(out, 'feedback', 'com.b.two.json')
+  writeFileSync(file, JSON.stringify({ up: 2, down: 1, reviews: [review] }))
+  const publish = () => writeData(out, render(readRecords(root), readConfig(root), readFeedback(out)))
+  publish()
+  assert.deepEqual(read(out, 'index.json').top, ['com.b.two', 'com.a.one'])
+  const two = read(out, 'entries/0001.json').plugins[1]
   assert.deepEqual([two.up, two.down, two.stars, two.ratings], [2, 1, 5, 1])
-  assert.deepEqual(read(root, 'reviews/com.b.two.json').reviews, [review])
-  assert.deepEqual(await check(root, client(repos)), [])
-  writeFileSync(join(root, 'feedback', 'com.b.two.json'), '{}')
-  rebuild(root)
+  assert.deepEqual(read(out, 'reviews/com.b.two.json').reviews, [review])
   assert.equal(read(root, 'entries/0001.json').plugins[1].stars, undefined)
-  assert.equal(existsSync(join(root, 'data', 'reviews', 'com.b.two.json')), false)
+  assert.deepEqual(await check(root, client(repos)), [])
+  writeFileSync(file, '{}')
+  publish()
+  assert.equal(read(out, 'entries/0001.json').plugins[1].stars, undefined)
+  assert.equal(existsSync(join(out, 'data', 'reviews', 'com.b.two.json')), false)
 })

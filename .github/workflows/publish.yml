@@ -1,0 +1,59 @@
+name: Publish ratings and reviews
+
+# The `data` branch holds feedback/ (written by the Discord bot) and data/ (the lists with ratings and reviews). It is
+# always a single commit, so that votes and reviews never pile up in the history.
+on:
+  repository_dispatch:
+    types: [feedback]
+  push:
+    branches: [main]
+    paths: ['data/**', 'lib/**', 'scripts/publish.mjs', '.github/workflows/publish.yml']
+  # A push made by a workflow starts no other workflow, so the ones that change the lists are followed here.
+  workflow_run:
+    workflows: ['Build the plugin lists', 'Plugin submissions']
+    types: [completed]
+  schedule:
+    - cron: '56 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      # The push is refused when the bot wrote a review in the meantime, and this starts again with it.
+      - name: Replace the data branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            old=$(git ls-remote origin refs/heads/data | cut -f1)
+            out=$(mktemp -d)
+            if [ -n "$old" ]; then
+              git fetch origin data
+              git archive "$old" | tar -x -C "$out"
+            fi
+            node scripts/publish.mjs "$out"
+            export GIT_INDEX_FILE="$out.index"
+            git --work-tree="$out" add -A -f
+            tree=$(git write-tree)
+            unset GIT_INDEX_FILE
+            if [ -n "$old" ] && [ "$(git rev-parse "$old^{tree}")" = "$tree" ] && ! git rev-parse -q --verify "$old^" >/dev/null; then exit 0; fi
+            commit=$(git commit-tree "$tree" -m 'Publish the plugin lists with ratings and reviews.')
+            if git push --force-with-lease="refs/heads/data:$old" origin "$commit:refs/heads/data"; then exit 0; fi
+          done
+          exit 1

@@ -31,8 +31,9 @@ when they do something new. These are hints: they cannot tell whether a plugin w
 ## Votes, ratings and reviews
 
 Members of the WhatCode Discord upvote, downvote and rate plugins in `#plugins`. The bot writes the totals and reviews,
-with Discord display names, to `feedback/<id>.json`; do not edit those by hand. The next build adds them to the lists
-and ranks the top plugins by stars and votes together.
+with Discord display names, to `feedback/<id>.json` on the `data` branch; do not edit those by hand. A workflow adds
+them to the lists, ranks the top plugins by stars and votes together and writes the result to `data/` on that branch.
+The branch is always one commit, so reviews never fill the history. `data/` on `main` has the lists without ratings.
 
 <!-- registry:start -->
 **1** plugin is registered.

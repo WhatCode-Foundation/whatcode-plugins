@@ -10,7 +10,11 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from '../lib/build.mjs'
+import { readConfig } from '../lib/config.mjs'
+import { readRecords, writeData } from '../lib/data.mjs'
+import { readFeedback } from '../lib/feedback.mjs'
 import { Gone } from '../lib/github.mjs'
+import { render } from '../lib/render.mjs'
 import { mergeVersions } from '../lib/versions.mjs'
 
 export const SAMPLE_LIMITS = { format: 1, maxFileBytes: 3600, maxFileEntries: 3 }
@@ -106,6 +110,8 @@ export async function makeSample(root) {
   const reviews = [{ name: 'Sam', stars: 5, text: 'Does what it says.', date: '2027-01-01' }, { name: 'Kim', stars: 4, text: '', date: '2026-12-30' }]
   writeFileSync(join(root, 'feedback', 'com.d.git-blame.json'), JSON.stringify({ up: 3, down: 1, reviews }))
   await build(root, client(['g/old-helper']))
+  // What the app reads is the `data` branch: the same lists with the ratings (scripts/publish.mjs).
+  writeData(root, render(readRecords(root), readConfig(root), readFeedback(root)))
 }
 
 const [, self, out] = process.argv
