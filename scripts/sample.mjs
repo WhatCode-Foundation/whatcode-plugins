@@ -102,6 +102,9 @@ export async function makeSample(root) {
   writeFileSync(join(root, 'config.json'), JSON.stringify(SAMPLE_LIMITS))
   writeFileSync(join(root, 'urls', '0001.txt'), Object.keys(REPOS).map((s) => `https://github.com/${s}\n`).join(''))
   await build(root, client())
+  mkdirSync(join(root, 'feedback'), { recursive: true })
+  const reviews = [{ name: 'Sam', stars: 5, text: 'Does what it says.', date: '2027-01-01' }, { name: 'Kim', stars: 4, text: '', date: '2026-12-30' }]
+  writeFileSync(join(root, 'feedback', 'com.d.git-blame.json'), JSON.stringify({ up: 3, down: 1, reviews }))
   await build(root, client(['g/old-helper']))
 }
 

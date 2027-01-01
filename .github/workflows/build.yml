@@ -4,7 +4,7 @@ name: Build the plugin lists
 on:
   push:
     branches: [main]
-    paths: ['urls/**', 'config.json', 'lib/**', 'scripts/**']
+    paths: ['urls/**', 'config.json', 'lib/**', 'scripts/**', 'feedback/**']
   schedule:
     - cron: '41 */6 * * *'
   workflow_dispatch:

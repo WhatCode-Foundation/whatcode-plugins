@@ -304,3 +304,21 @@ test('a rejection carries its reason', () => {
   assert.equal(rejectReason('reject'), '')
   assert.equal(rejectReason('I would not reject this'), null)
 })
+
+test('feedback is added to the entries, ranks the top list and publishes the reviews', async () => {
+  const root = registry(['a/one', 'b/two'])
+  await build(root, client(repos))
+  mkdirSync(join(root, 'feedback'))
+  const review = { name: 'Sam', stars: 5, text: 'Good', date: '2027-01-01' }
+  writeFileSync(join(root, 'feedback', 'com.b.two.json'), JSON.stringify({ up: 2, down: 1, reviews: [review] }))
+  rebuild(root)
+  assert.deepEqual(read(root, 'index.json').top, ['com.b.two', 'com.a.one'])
+  const two = read(root, 'entries/0001.json').plugins[1]
+  assert.deepEqual([two.up, two.down, two.stars, two.ratings], [2, 1, 5, 1])
+  assert.deepEqual(read(root, 'reviews/com.b.two.json').reviews, [review])
+  assert.deepEqual(await check(root, client(repos)), [])
+  writeFileSync(join(root, 'feedback', 'com.b.two.json'), '{}')
+  rebuild(root)
+  assert.equal(read(root, 'entries/0001.json').plugins[1].stars, undefined)
+  assert.equal(existsSync(join(root, 'data', 'reviews', 'com.b.two.json')), false)
+})

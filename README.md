@@ -28,6 +28,12 @@ The bot checks that the files are valid. A second report lists what the code rea
 a fake `whatcode` in a container with no network. New versions of listed plugins are compared, and an issue is opened
 when they do something new. These are hints: they cannot tell whether a plugin works or is safe.
 
+## Votes, ratings and reviews
+
+Members of the WhatCode Discord upvote, downvote and rate plugins in `#plugins`. The bot writes the totals and reviews,
+with Discord display names, to `feedback/<id>.json`; do not edit those by hand. The next build adds them to the lists
+and ranks the top plugins by stars and votes together.
+
 <!-- registry:start -->
 **1** plugin is registered.
 
